@@ -1,4 +1,4 @@
-const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store"};
+const headers={"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store","X-Content-Type-Options":"nosniff"};
 const reply=(status,body)=>new Response(JSON.stringify(body),{status,headers});
 const escape=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 export default {async fetch(request,env){
@@ -8,7 +8,13 @@ export default {async fetch(request,env){
  if(request.headers.get("Origin")!==url.origin)return reply(403,{error:"Solicitud no autorizada."});
  if(!(request.headers.get("Content-Type")||"").startsWith("application/json"))return reply(415,{error:"Formato no válido."});
  if(Number(request.headers.get("Content-Length")||0)>16000)return reply(413,{error:"Mensaje demasiado largo."});
- let data;try{data=await request.json()}catch{return reply(400,{error:"Datos no válidos."})}
+ let data;try{
+  const reader=request.body?.getReader();if(!reader)return reply(400,{error:"Datos no válidos."});
+  const chunks=[];let size=0;
+  while(true){const {done,value}=await reader.read();if(done)break;size+=value.byteLength;if(size>16000){await reader.cancel().catch(()=>{});return reply(413,{error:"Mensaje demasiado largo."})}chunks.push(value);}
+  const bytes=new Uint8Array(size);let offset=0;for(const chunk of chunks){bytes.set(chunk,offset);offset+=chunk.byteLength;}
+  data=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(bytes));
+ }catch{return reply(400,{error:"Datos no válidos."})}
  if(!data||typeof data!=="object"||Array.isArray(data))return reply(400,{error:"Datos no válidos."});
  if(data.website)return reply(200,{ok:true});
  if(data.privacy_consent!==true)return reply(400,{error:"Debes aceptar la política de privacidad."});
