@@ -1,7 +1,10 @@
 document.querySelectorAll('[data-year]').forEach(e=>e.textContent=new Date().getFullYear());
 const menu=document.querySelector('.menu'),nav=document.querySelector('nav');
-menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav?.classList.toggle('open',!open)});
-nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu?.setAttribute('aria-expanded','false');nav.classList.remove('open')}));
+const closeMenu=()=>{menu?.setAttribute('aria-expanded','false');nav?.classList.remove('open')};
+menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';if(open){closeMenu()}else{menu.setAttribute('aria-expanded','true');nav?.classList.add('open')}});
+nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',closeMenu));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu?.getAttribute('aria-expanded')==='true'){closeMenu();menu.focus()}});
+document.addEventListener('click',e=>{if(nav?.classList.contains('open')&&!nav.contains(e.target)&&!menu?.contains(e.target))closeMenu()});
 const form=document.querySelector('#contact-form');
 form?.addEventListener('submit',async e=>{
  e.preventDefault();if(!form.reportValidity())return;
