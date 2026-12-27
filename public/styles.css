@@ -2,3 +2,5 @@
 .legal{max-width:850px}.legal h1{font-size:clamp(2.2rem,5vw,3.5rem);line-height:1.08;letter-spacing:-.04em}.legal h2{font-size:1.45rem;margin:34px 0 8px}.legal p{max-width:78ch}.consent{padding:12px;background:var(--tint);border-radius:8px}.consent label{flex-direction:row;align-items:flex-start;font-size:.8rem}.consent input{width:auto;margin-top:4px}.consent a{color:var(--accent);text-decoration:underline}
 
 .product ul{color:var(--muted);padding-left:1.25rem}.product li{margin:.45rem 0}.consent{padding:12px;background:var(--tint);border-radius:8px}.consent input{width:auto;margin-right:8px}.consent a{color:var(--accent);text-decoration:underline}
+
+.contact .consent{display:grid;grid-template-columns:20px minmax(0,1fr);align-items:start;gap:10px;cursor:pointer}.contact .consent input{width:18px;height:18px;margin:2px 0 0;accent-color:var(--accent)}.contact .consent span{display:block;line-height:1.5}.contact .consent a{display:inline}.contact form button:disabled{opacity:.65;cursor:wait;transform:none}#form-status.error,#form-status.success{padding:10px 12px;border-radius:6px}#form-status.error{background:#fff1f2}#form-status.success{background:#e7f7f4}
