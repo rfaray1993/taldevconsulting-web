@@ -15,8 +15,8 @@ export default {async fetch(request,env){
  const fields=["nombre","apellidos","correo","telefono","tipo","mensaje"];
  if(fields.some(k=>typeof data[k]!=="string"||!data[k].trim()))return reply(400,{error:"Completa todos los campos."});
  const d=Object.fromEntries(fields.map(k=>[k,data[k].trim()]));
- if(d.nombre.length>100||d.apellidos.length>150||d.correo.length>254||d.telefono.length>40||d.mensaje.length>3000||!["Empresa","Persona natural"].includes(d.tipo)||! /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(d.correo))return reply(400,{error:"Revisa los datos ingresados."});
+ if(d.nombre.length>100||d.apellidos.length>150||d.correo.length>254||d.telefono.length>40||d.mensaje.length>3000||!["Empresa","Persona natural"].includes(d.tipo)||! /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.correo))return reply(400,{error:"Revisa los datos ingresados."});
  if(!env.RESEND_API_KEY||!env.CONTACT_FROM)return reply(503,{error:"El servicio de contacto aún no está configurado. Inténtalo más tarde."});
- const html=`<h2>Nuevo contacto Taldev Consulting</h2><p><b>Nombre:</b> ${escape(d.nombre)} ${escape(d.apellidos)}</p><p><b>Correo:</b> ${escape(d.correo)}</p><p><b>Teléfono:</b> ${escape(d.telefono)}</p><p><b>Tipo:</b> ${escape(d.tipo)}</p><p><b>Mensaje:</b><br>${escape(d.mensaje).replace(/\\n/g,"<br>")}</p>`;
+ const html=`<h2>Nuevo contacto Taldev Consulting</h2><p><b>Nombre:</b> ${escape(d.nombre)} ${escape(d.apellidos)}</p><p><b>Correo:</b> ${escape(d.correo)}</p><p><b>Teléfono:</b> ${escape(d.telefono)}</p><p><b>Tipo:</b> ${escape(d.tipo)}</p><p><b>Mensaje:</b><br>${escape(d.mensaje).replace(/\n/g,"<br>")}</p>`;
  try{const res=await fetch("https://api.resend.com/emails",{method:"POST",headers:{"Authorization":`Bearer ${env.RESEND_API_KEY}`,"Content-Type":"application/json"},body:JSON.stringify({from:env.CONTACT_FROM,to:["rfaray@taldevconsulting.cl"],reply_to:d.correo,subject:"Nuevo contacto desde Taldev Consulting",html})});if(!res.ok)return reply(502,{error:"No fue posible enviar el mensaje. Inténtalo nuevamente."});return reply(200,{ok:true})}catch{return reply(502,{error:"No fue posible enviar el mensaje. Inténtalo nuevamente."})}
 }};
