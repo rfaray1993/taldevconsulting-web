@@ -1,1 +1,18 @@
-document.querySelectorAll('[data-year]').forEach(e=>e.textContent=new Date().getFullYear());const menu=document.querySelector('.menu'),nav=document.querySelector('nav');menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav.classList.toggle('open',!open)});nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu?.setAttribute('aria-expanded','false');nav.classList.remove('open')}));const form=document.querySelector('#contact-form');form?.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;const status=document.querySelector('#form-status'),button=form.querySelector('button[type=submit]');status.className='';status.textContent='Enviando mensaje…';button.disabled=true;try{const response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),privacy_consent:form.elements.privacy_consent.checked})});const result=await response.json();if(!response.ok||!result.ok)throw Error(result.error||'No fue posible enviar el mensaje.');status.textContent='Mensaje enviado. Gracias por contactarnos.';status.className='success';form.reset()}catch(err){status.textContent=err.message||'No fue posible enviar el mensaje. Inténtalo nuevamente.';status.className='error'}finally{button.disabled=false}});
+document.querySelectorAll('[data-year]').forEach(e=>e.textContent=new Date().getFullYear());
+const menu=document.querySelector('.menu'),nav=document.querySelector('nav');
+menu?.addEventListener('click',()=>{const open=menu.getAttribute('aria-expanded')==='true';menu.setAttribute('aria-expanded',String(!open));nav?.classList.toggle('open',!open)});
+nav?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{menu?.setAttribute('aria-expanded','false');nav.classList.remove('open')}));
+const form=document.querySelector('#contact-form');
+form?.addEventListener('submit',async e=>{
+ e.preventDefault();if(!form.reportValidity())return;
+ const status=document.querySelector('#form-status'),button=form.querySelector('button[type=submit]');
+ if(!status||!button||button.disabled)return;
+ const original=button.textContent;status.className='';status.textContent='Enviando mensaje…';button.disabled=true;button.textContent='Enviando…';form.setAttribute('aria-busy','true');
+ try{
+  const response=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),privacy_consent:form.elements.privacy_consent.checked})});
+  let result={};try{result=await response.json()}catch{}
+  if(!response.ok||!result.ok)throw Error(result.error||'No fue posible enviar el mensaje. Inténtalo nuevamente.');
+  status.textContent='¡Mensaje enviado! Gracias por contactarnos.';status.className='success';form.reset();
+ }catch(err){status.textContent=err.message||'No fue posible enviar el mensaje. Inténtalo nuevamente.';status.className='error'}
+ finally{button.disabled=false;button.textContent=original;form.removeAttribute('aria-busy')}
+});
