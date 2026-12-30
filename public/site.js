@@ -13,7 +13,7 @@ if(languageToggle&&languageOptions){
  const page=location.pathname.endsWith('apps.html')?'apps.html':location.pathname.endsWith('privacy.html')?'privacy.html':'';
  const path=lang=>routes[lang]+page;
  const flag=cc=>String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0)));
- const makeFlag=(cc,global=false)=>{const f=document.createElement('span');f.className='language-flag';f.setAttribute('aria-hidden','true');if(global){f.textContent='🌐';return f}const fallback=document.createElement('span');fallback.textContent=flag(cc);const img=document.createElement('img');img.src='https://flagcdn.com/w40/'+cc.toLowerCase()+'.png';img.alt='';img.width=24;img.height=18;img.loading='lazy';img.addEventListener('error',()=>img.remove());f.append(fallback,img);return f};
+ const makeFlag=(cc,global=false)=>{const f=document.createElement('span');f.className='language-flag';f.setAttribute('aria-hidden','true');if(global){f.textContent='🌐';return f}const fallback=document.createElement('span');fallback.textContent=flag(cc);const img=document.createElement('img');img.src='https://flagcdn.com/w40/'+cc.toLowerCase()+'.png';img.alt='';img.width=24;img.height=18;img.decoding='async';fallback.setAttribute('aria-hidden','true');img.addEventListener('load',()=>{fallback.hidden=true});img.addEventListener('error',()=>img.remove());f.append(fallback,img);return f};
  const display=new Intl.DisplayNames([code],{type:'region'});
  const entries=new Map();
  for(const [lang,codes] of Object.entries(lists))for(const cc of codes.split(' ')){if(!entries.has(cc))entries.set(cc,[]);entries.get(cc).push(lang)}
