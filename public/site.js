@@ -13,6 +13,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&languageToggle?.get
 languageOptions?.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{try{localStorage.setItem('taldev-language',a.lang)}catch{}}));
 const messages={"es":{"sending":"Enviando mensaje…","busy":"Enviando…","success":"¡Mensaje enviado! Gracias por contactarnos.","error":"No fue posible enviar el mensaje. Inténtalo nuevamente."},"en":{"sending":"Sending message…","busy":"Sending…","success":"Message sent! Thank you for contacting us.","error":"Unable to send your message. Please try again."},"de":{"sending":"Nachricht wird gesendet…","busy":"Wird gesendet…","success":"Nachricht gesendet! Vielen Dank für Ihre Kontaktaufnahme.","error":"Die Nachricht konnte nicht gesendet werden. Bitte versuchen Sie es erneut."},"pt":{"sending":"Enviando mensagem…","busy":"Enviando…","success":"Mensagem enviada! Obrigado pelo contato.","error":"Não foi possível enviar a mensagem. Tente novamente."}};
 const lang=document.documentElement.lang.split('-')[0];
+// Restore an explicitly selected language only on the bare Spanish home URL.
+try{const saved=localStorage.getItem('taldev-language');const targets={en:'/en/',de:'/de/',pt:'/pt/'};if(lang==='es'&&location.pathname==='/'&&!location.hash&&targets[saved])location.replace(targets[saved]);}catch{}
 const msg=messages[lang]||messages.es;
 const form=document.querySelector('#contact-form');
 form?.addEventListener('submit',async e=>{
