@@ -13,23 +13,24 @@ if(languageToggle&&languageOptions){
  const page=location.pathname.endsWith('apps.html')?'apps.html':location.pathname.endsWith('privacy.html')?'privacy.html':'';
  const path=lang=>routes[lang]+page;
  const flag=cc=>String.fromCodePoint(...[...cc].map(c=>127397+c.charCodeAt(0)));
+ const makeFlag=(cc,global=false)=>{const f=document.createElement('span');f.className='language-flag';f.setAttribute('aria-hidden','true');if(global){f.textContent='🌐';return f}const fallback=document.createElement('span');fallback.textContent=flag(cc);const img=document.createElement('img');img.src='https://flagcdn.com/w40/'+cc.toLowerCase()+'.png';img.alt='';img.width=24;img.height=18;img.loading='lazy';img.addEventListener('error',()=>img.remove());f.append(fallback,img);return f};
  const display=new Intl.DisplayNames([code],{type:'region'});
  const entries=new Map();
  for(const [lang,codes] of Object.entries(lists))for(const cc of codes.split(' ')){if(!entries.has(cc))entries.set(cc,[]);entries.get(cc).push(lang)}
  const sorted=[...entries].sort((a,b)=>display.of(a[0]).localeCompare(display.of(b[0]),code));
  const current=languageOptions.querySelector('[aria-current]'); const selected=current?.getAttribute('href')||path(code);
  const country={es:'CL',de:'DE',pt:'BR',fr:'FR',zh:'CN'}[code];
- languageToggle.replaceChildren();const globe=document.createElement('span');globe.textContent='◎';globe.setAttribute('aria-hidden','true');const label=document.createElement('span');label.textContent=l[0]+' · '+l[1];const arrow=document.createElement('span');arrow.textContent='⌄';languageToggle.append(globe,label,arrow);
+ languageToggle.replaceChildren();let activeCountry={es:'CL',de:'DE',pt:'BR',fr:'FR',zh:'CN'}[code];try{const saved=localStorage.getItem('taldev-country');if(saved==='GLOBAL'&&code==='en')activeCountry=null;else if(saved&&entries.get(saved)?.includes(code))activeCountry=saved}catch{} const globe=makeFlag(activeCountry, !activeCountry);const label=document.createElement('span');label.className='language-current-label';label.textContent=(activeCountry?display.of(activeCountry):l[0])+' · '+l[1];const short=document.createElement('span');short.className='language-code';short.textContent=code.toUpperCase();const arrow=document.createElement('span');arrow.className='language-arrow';arrow.textContent='⌄';arrow.setAttribute('aria-hidden','true');languageToggle.append(globe,label,short,arrow);
  languageOptions.replaceChildren();
  const heading=document.createElement('div');heading.className='language-heading';heading.textContent=l[2];languageOptions.append(heading);
  const search=document.createElement('input');search.type='search';search.placeholder=l[3];search.setAttribute('aria-label',l[3]);languageOptions.append(search);
  const list=document.createElement('div');list.className='language-list';languageOptions.append(list);
- const add=(cc,langs,global=false)=>{for(const lang of langs){if(!available.has(lang))continue;const a=document.createElement('a');a.href=path(lang);a.dataset.country=global?'GLOBAL':cc;a.lang=lang;a.hreflang=lang==='es'?'es-CL':lang==='de'?'de-DE':lang==='pt'?'pt-BR':lang;const name=global?l[4]:display.of(cc);a.dataset.search=[name,cc,native[lang]].join(' ').toLowerCase();const f=document.createElement('span');f.textContent=global?'🌐':flag(cc);f.setAttribute('aria-hidden','true');const n=document.createElement('strong');n.textContent=name;const v=document.createElement('span');v.textContent=native[lang];a.append(f,n,v);if((global&&code==='en')||(!global&&cc===country&&lang===code)){a.setAttribute('aria-current','true');const tick=document.createElement('span');tick.textContent='✓';tick.setAttribute('aria-hidden','true');a.append(tick)}list.append(a)}};
+ const add=(cc,langs,global=false)=>{for(const lang of langs){if(!available.has(lang))continue;const a=document.createElement('a');a.href=path(lang);a.dataset.country=global?'GLOBAL':cc;a.lang=lang;a.hreflang=lang==='es'?'es-CL':lang==='de'?'de-DE':lang==='pt'?'pt-BR':lang;const name=global?l[4]:display.of(cc);a.dataset.search=[name,cc,native[lang]].join(' ').toLowerCase();const f=makeFlag(cc,global);const n=document.createElement('strong');n.textContent=name;const v=document.createElement('span');v.textContent=native[lang];a.append(f,n,v);if((global&&code==='en')||(!global&&cc===country&&lang===code)){a.setAttribute('aria-current','true');const tick=document.createElement('span');tick.textContent='✓';tick.setAttribute('aria-hidden','true');a.append(tick)}list.append(a)}};
  if(code!=='en'&&available.has(code))add(country||'CL',[code]);add('GB',['en'],true);
  const sub=document.createElement('h3');sub.textContent=l[5];list.append(sub);
  for(const [cc,langs] of sorted)add(cc,langs);
  const empty=document.createElement('p');empty.textContent=l[6];empty.hidden=true;list.append(empty);
- try{const c=localStorage.getItem('taldev-country');if(c&&entries.get(c)?.includes(code))label.textContent=display.of(c)+' · '+native[code]}catch{}
+ 
  search.addEventListener('input',()=>{const q=search.value.trim().toLowerCase();let count=0;list.querySelectorAll('a').forEach(a=>{a.hidden=!!q&&!a.dataset.search.includes(q);if(!a.hidden)count++});empty.hidden=count!==0;sub.hidden=!!q});
  languageToggle.addEventListener('click',()=>{if(!languageOptions.hidden)search.focus()});
 }
