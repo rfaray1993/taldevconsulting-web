@@ -34,4 +34,4 @@
 /* Center the language chevron independently of text baseline */
 .language-toggle{display:inline-flex;align-items:center}
 .language-toggle .language-arrow{display:inline-grid;place-items:center;align-self:center;width:14px;height:20px;flex:0 0 14px;font-size:0;line-height:1}
-.language-toggle .language-arrow::after{content:"";display:block;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-1.5px) rotate(45deg)}
+.language-toggle .language-arrow::after{content:"";display:block;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:translateY(-4.5px) rotate(45deg)}
